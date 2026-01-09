@@ -1,0 +1,13 @@
+langchain
+langgraph
+transformers
+torch
+cryptography
+python-dotenv
+supabase
+beautifulsoup4
+requests
+google-api-python-client
+google-auth
+google-auth-oauthlib
+groq
