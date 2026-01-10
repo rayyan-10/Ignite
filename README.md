@@ -263,23 +263,7 @@ Example queries:
 
 ---
 
-## 8. Why This Design Is Production-Grade
-
-* Deterministic routing (Supervisor)
-* LLMs never control system flow
-* Guardrails at boundaries
-* Replaceable components
-* Healthcare-appropriate risk management
 
 ---
 
-## 9. Intended Extensions
-
-* Voice input (Whisper / Pipecat)
-* Google Calendar API
-* Supabase Vector embeddings
-* Multilingual support
-* FHIR / EHR integrations
-
----
 
