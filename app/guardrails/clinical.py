@@ -1,6 +1,23 @@
-def validate_clinical(text: str) -> str:
-    banned = ["diagnose", "increase dosage", "stop medication"]
-    if any(b in text.lower() for b in banned):
-        raise ValueError("Clinical safety violation")
+class ClinicalValidator:
+    FORBIDDEN = ["diagnose", "prescribe", "stop medication"]
 
-    return text + "\n\nConsult a qualified healthcare professional."
+    DISCLAIMER = (
+        "\n\nThis is educational information only. "
+        "Consult a healthcare professional."
+    )
+
+    @classmethod
+    def validate(cls, text: str) -> str:
+        lower = text.lower()
+        for term in cls.FORBIDDEN:
+            if term in lower:
+                raise ValueError("Clinical safety violation")
+        return text + cls.DISCLAIMER
+
+
+def main():
+    print(ClinicalValidator.validate("General health info"))
+
+
+if __name__ == "__main__":
+    main()

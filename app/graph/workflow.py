@@ -1,49 +1,52 @@
-from langgraph.graph import StateGraph
-from app.state import AgentState
+from langgraph.graph import StateGraph, END
+from app.state.schema import AgentState
 
-from app.agents.supervisor import supervisor_agent
-from app.agents.health import health_agent
-from app.agents.log import log_agent
-from app.agents.task import task_agent
-from app.agents.calendar import calendar_agent
-from app.agents.motivation import motivation_agent
+from app.agents.health_agent import HealthAgent
+from app.agents.task_agent import TaskAgent
+from app.agents.motivation_agent import MotivationAgent
+from app.agents.log_agent import LogAgent
+from app.agents.calendar_agent import CalendarAgent
+from app.agents.supervisor import SupervisorAgent
 
 
 def build_graph():
     graph = StateGraph(AgentState)
 
-    # Nodes
-    graph.add_node("supervisor", supervisor_agent)
-    graph.add_node("health_agent", health_agent)
-    graph.add_node("log_agent", log_agent)
-    graph.add_node("task_agent", task_agent)
-    graph.add_node("calendar_agent", calendar_agent)
-    graph.add_node("motivation_agent", motivation_agent)
+    supervisor = SupervisorAgent()
+
+    health = HealthAgent()
+    task = TaskAgent()
+    motivation = MotivationAgent()
+    log = LogAgent()
+    calendar = CalendarAgent()
+
+    # Register agent nodes
+    graph.add_node("health", health.process)
+    graph.add_node("task", task.process)
+    graph.add_node("motivation", motivation.process)
+    graph.add_node("log", log.process)
+    graph.add_node("calendar", calendar.process)
 
     # Entry point
-    graph.set_entry_point("supervisor")
+    graph.set_entry_point("health")
 
-    # Conditional routing
+    # CONDITIONAL ROUTING (this is the important part)
     graph.add_conditional_edges(
-        "supervisor",
-        supervisor_agent,
+        "health",
+        supervisor.decide_next,
         {
-            "health_agent": "health_agent",
-            "log_agent": "log_agent",
-            "task_agent": "task_agent",
-            "calendar_agent": "calendar_agent",
-            "motivation_agent": "motivation_agent",
-        }
+            "health": END,
+            "log": "log",
+            "task": "task",
+            "motivation": "motivation",
+            "calendar": "calendar",
+        },
     )
 
-    # End after any agent
-    for node in [
-        "health_agent",
-        "log_agent",
-        "task_agent",
-        "calendar_agent",
-        "motivation_agent",
-    ]:
-        graph.add_edge(node, "__end__")
+    # All others terminate safely
+    graph.add_edge("log", END)
+    graph.add_edge("task", END)
+    graph.add_edge("motivation", END)
+    graph.add_edge("calendar", END)
 
     return graph.compile()

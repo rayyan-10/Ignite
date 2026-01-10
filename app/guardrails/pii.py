@@ -1,12 +1,22 @@
 import re
 
-PII_PATTERNS = [
-    r"\b\d{10}\b",
-    r"\b\d{3}-\d{2}-\d{4}\b",
-    r"\b[A-Z][a-z]+ [A-Z][a-z]+\b"
-]
 
-def redact_pii(text: str) -> str:
-    for p in PII_PATTERNS:
-        text = re.sub(p, "[REDACTED]", text)
-    return text
+class PIIRedactor:
+    PATTERNS = {
+        "phone": r"\b\d{10}\b",
+        "email": r"\S+@\S+\.\S+",
+    }
+
+    @classmethod
+    def redact(cls, text: str) -> str:
+        for k, v in cls.PATTERNS.items():
+            text = re.sub(v, f"[REDACTED:{k}]", text)
+        return text
+
+
+def main():
+    print(PIIRedactor.redact("Call me at 9876543210"))
+
+
+if __name__ == "__main__":
+    main()
